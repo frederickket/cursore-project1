@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <header class="header">
+        <h1 class="title">Task Manager</h1>
+        <p class="subtitle">Create, edit, and track tasks backed by the local API.</p>
+      </header>
+
+      <div id="banner" class="banner" hidden role="alert"></div>
+
+      <section class="panel" aria-labelledby="new-task-heading">
+        <h2 id="new-task-heading" class="panel-title">New task</h2>
+        <form id="create-form" class="form">
+          <label class="field">
+            <span class="label">Title</span>
+            <input
+              type="text"
+              name="title"
+              required
+              autocomplete="off"
+              placeholder="What needs doing?"
+            />
+          </label>
+          <label class="field">
+            <span class="label">Description</span>
+            <textarea name="description" rows="3" placeholder="Optional details"></textarea>
+          </label>
+          <label class="checkbox-field">
+            <input type="checkbox" name="completed" />
+            <span>Mark as completed</span>
+          </label>
+          <button type="submit" class="btn primary">Add task</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="tasks-heading">
+        <div class="panel-head">
+          <h2 id="tasks-heading" class="panel-title">Your tasks</h2>
+          <button type="button" id="refresh" class="btn ghost">Refresh</button>
+        </div>
+        <p id="empty" class="empty" hidden>No tasks yet. Add one above.</p>
+        <ul id="task-list" class="task-list"></ul>
+      </section>
+    </div>
+
+    <template id="task-row-template">
+      <li class="task-card" data-id="">
+        <div class="task-main">
+          <label class="task-check">
+            <input type="checkbox" class="task-completed" />
+            <span class="task-title"></span>
+          </label>
+          <p class="task-desc"></p>
+          <p class="task-meta"></p>
+        </div>
+        <div class="task-actions">
+          <button type="button" class="btn ghost small edit-btn">Edit</button>
+          <button type="button" class="btn danger ghost small delete-btn">Delete</button>
+        </div>
+        <form class="edit-form" hidden>
+          <label class="field">
+            <span class="label">Title</span>
+            <input type="text" class="edit-title" required />
+          </label>
+          <label class="field">
+            <span class="label">Description</span>
+            <textarea class="edit-description" rows="3"></textarea>
+          </label>
+          <div class="edit-actions">
+            <button type="submit" class="btn primary small">Save</button>
+            <button type="button" class="btn ghost small cancel-edit">Cancel</button>
+          </div>
+        </form>
+      </li>
+    </template>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
