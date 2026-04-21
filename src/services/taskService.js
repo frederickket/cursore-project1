@@ -1,54 +1,30 @@
-const { createTask } = require("../models/taskModel");
+const Task = require("../models/Task");
 
-const tasks = [];
-let currentId = 1;
+const listTasks = (userId) =>
+  Task.find({ userId }).sort({ createdAt: -1 });
 
-const listTasks = () => tasks;
+const getTaskById = (id, userId) =>
+  Task.findOne({ _id: id, userId });
 
-const getTaskById = (id) => tasks.find((task) => task.id === id);
-
-const addTask = ({ title, description = "", completed = false }) => {
-  const task = createTask({
-    id: currentId++,
+const addTask = ({ userId, title, description = "", completed = false }) =>
+  Task.create({
+    userId,
     title: title.trim(),
     description,
     completed,
   });
 
-  tasks.push(task);
-  return task;
+const updateTask = (id, userId, payload) => {
+  const updates = {};
+  if (payload.title !== undefined) updates.title = payload.title.trim();
+  if (payload.description !== undefined) updates.description = payload.description;
+  if (payload.completed !== undefined) updates.completed = payload.completed;
+  return Task.findOneAndUpdate({ _id: id, userId }, updates, { new: true });
 };
 
-const updateTask = (id, payload) => {
-  const task = getTaskById(id);
-  if (!task) {
-    return null;
-  }
-
-  if (payload.title !== undefined) {
-    task.title = payload.title.trim();
-  }
-
-  if (payload.description !== undefined) {
-    task.description = payload.description;
-  }
-
-  if (payload.completed !== undefined) {
-    task.completed = payload.completed;
-  }
-
-  task.updatedAt = new Date().toISOString();
-  return task;
-};
-
-const deleteTask = (id) => {
-  const index = tasks.findIndex((task) => task.id === id);
-  if (index === -1) {
-    return false;
-  }
-
-  tasks.splice(index, 1);
-  return true;
+const deleteTask = async (id, userId) => {
+  const deleted = await Task.findOneAndDelete({ _id: id, userId });
+  return Boolean(deleted);
 };
 
 module.exports = {

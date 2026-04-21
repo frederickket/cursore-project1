@@ -6,8 +6,11 @@ const {
   editTask,
   removeTask,
 } = require("../controllers/taskController");
+const { requireAuth } = require("../middleware/authMiddleware");
 
 const router = express.Router();
+
+router.use(requireAuth);
 
 router.get("/", getAllTasks);
 router.get("/:id", getTask);

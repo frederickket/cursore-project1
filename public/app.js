@@ -1,4 +1,6 @@
-const API = "/api/tasks";
+const TASK_API = "/api/tasks";
+const TOKEN_KEY = "authToken";
+const USER_KEY = "authUser";
 
 const banner = document.getElementById("banner");
 const empty = document.getElementById("empty");
@@ -6,6 +8,17 @@ const taskList = document.getElementById("task-list");
 const createForm = document.getElementById("create-form");
 const refreshBtn = document.getElementById("refresh");
 const template = document.getElementById("task-row-template");
+const logoutBtn = document.getElementById("logout");
+const sessionLabel = document.getElementById("session-label");
+
+let authToken = localStorage.getItem(TOKEN_KEY) || "";
+let authUser = null;
+try {
+  const raw = localStorage.getItem(USER_KEY);
+  authUser = raw ? JSON.parse(raw) : null;
+} catch {
+  authUser = null;
+}
 
 function showBanner(message) {
   banner.textContent = message;
@@ -42,16 +55,32 @@ async function apiFetch(url, options) {
   }
 }
 
+function goToAuthPage() {
+  window.location.href = "/auth.html";
+}
+
+function getAuthHeaders(extra = {}) {
+  if (!authToken) {
+    return extra;
+  }
+  return {
+    ...extra,
+    Authorization: `Bearer ${authToken}`,
+  };
+}
+
 async function fetchTasks() {
-  const res = await apiFetch(API);
+  const res = await apiFetch(TASK_API, {
+    headers: getAuthHeaders(),
+  });
   if (!res.ok) throw new Error(await parseError(res));
   return res.json();
 }
 
 async function createTask(body) {
-  const res = await apiFetch(API, {
+  const res = await apiFetch(TASK_API, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(await parseError(res));
@@ -59,9 +88,9 @@ async function createTask(body) {
 }
 
 async function updateTask(id, body) {
-  const res = await apiFetch(`${API}/${id}`, {
+  const res = await apiFetch(`${TASK_API}/${id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: getAuthHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(await parseError(res));
@@ -69,9 +98,23 @@ async function updateTask(id, body) {
 }
 
 async function deleteTask(id) {
-  const res = await apiFetch(`${API}/${id}`, { method: "DELETE" });
+  const res = await apiFetch(`${TASK_API}/${id}`, {
+    method: "DELETE",
+    headers: getAuthHeaders(),
+  });
   if (res.status === 204) return;
   if (!res.ok) throw new Error(await parseError(res));
+}
+
+function clearSession() {
+  authToken = "";
+  authUser = null;
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+}
+
+function updateAuthUI() {
+  sessionLabel.textContent = authUser ? `Signed in as ${authUser.email}` : "";
 }
 
 function formatMeta(task) {
@@ -124,7 +167,7 @@ function bindTaskRow(li, initialTask) {
   const check = li.querySelector(".task-completed");
   check.addEventListener("change", async () => {
     hideBanner();
-    const id = Number(li.dataset.id);
+    const id = li.dataset.id;
     try {
       const updated = await updateTask(id, { completed: check.checked });
       applyTask(updated);
@@ -152,7 +195,7 @@ function bindTaskRow(li, initialTask) {
   li.querySelector(".edit-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     hideBanner();
-    const id = Number(li.dataset.id);
+    const id = li.dataset.id;
     const title = li.querySelector(".edit-title").value.trim();
     const description = li.querySelector(".edit-description").value;
     try {
@@ -165,7 +208,7 @@ function bindTaskRow(li, initialTask) {
 
   li.querySelector(".delete-btn").addEventListener("click", async () => {
     hideBanner();
-    const id = Number(li.dataset.id);
+    const id = li.dataset.id;
     try {
       await deleteTask(id);
       li.remove();
@@ -180,10 +223,20 @@ function bindTaskRow(li, initialTask) {
 
 async function render() {
   hideBanner();
+  if (!authToken) {
+    taskList.innerHTML = "";
+    empty.hidden = false;
+    return;
+  }
   let tasks;
   try {
     tasks = await fetchTasks();
   } catch (err) {
+    if (err.message.includes("Authentication")) {
+      clearSession();
+      goToAuthPage();
+      return;
+    }
     showBanner(err.message);
     return;
   }
@@ -218,4 +271,14 @@ createForm.addEventListener("submit", async (e) => {
 
 refreshBtn.addEventListener("click", () => render());
 
-render();
+logoutBtn.addEventListener("click", () => {
+  clearSession();
+  goToAuthPage();
+});
+
+if (!authToken || !authUser) {
+  goToAuthPage();
+} else {
+  updateAuthUI();
+  render();
+}

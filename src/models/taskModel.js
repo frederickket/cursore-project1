@@ -1,5 +1,6 @@
-const createTask = ({ id, title, description = "", completed = false }) => ({
+const createTask = ({ id, userId, title, description = "", completed = false }) => ({
   id,
+  userId,
   title,
   description,
   completed,

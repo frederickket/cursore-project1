@@ -7,10 +7,16 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div class="layout">
-      <header class="header">
-        <h1 class="title">Task Manager</h1>
-        <p class="subtitle">Create, edit, and track tasks backed by the local API.</p>
+    <div class="layout app-layout">
+      <header class="header app-header">
+        <div>
+          <h1 class="title">Task Dashboard</h1>
+          <p class="subtitle">Track your tasks in your personal workspace.</p>
+        </div>
+        <div class="session-info">
+          <span id="session-label"></span>
+          <button type="button" id="logout" class="btn ghost small">Logout</button>
+        </div>
       </header>
 
       <div id="banner" class="banner" hidden role="alert"></div>

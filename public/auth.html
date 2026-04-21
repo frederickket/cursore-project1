@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign In - Task Manager</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <section class="auth-card">
+        <h1 class="title">Task Manager</h1>
+        <p class="subtitle">Create your account or sign in to your dashboard.</p>
+        <div id="banner" class="banner" hidden role="alert"></div>
+
+        <div class="tabs">
+          <button id="show-login" class="btn ghost small active-tab" type="button">Login</button>
+          <button id="show-register" class="btn ghost small" type="button">Register</button>
+        </div>
+
+        <form id="login-form" class="form">
+          <label class="field">
+            <span class="label">Email</span>
+            <input type="email" name="email" required autocomplete="email" />
+          </label>
+          <label class="field">
+            <span class="label">Password</span>
+            <input type="password" name="password" required autocomplete="current-password" />
+          </label>
+          <button class="btn primary" type="submit">Login</button>
+        </form>
+
+        <form id="register-form" class="form" hidden>
+          <label class="field">
+            <span class="label">Name</span>
+            <input type="text" name="name" required minlength="2" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span class="label">Email</span>
+            <input type="email" name="email" required autocomplete="email" />
+          </label>
+          <label class="field">
+            <span class="label">Password</span>
+            <input type="password" name="password" required minlength="6" autocomplete="new-password" />
+          </label>
+          <button class="btn primary" type="submit">Create account</button>
+        </form>
+      </section>
+    </main>
+    <script src="/auth.js" type="module"></script>
+  </body>
+</html>
